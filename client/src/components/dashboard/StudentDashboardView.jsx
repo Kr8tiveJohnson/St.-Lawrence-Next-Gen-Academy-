@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import client from "../../api/client";
 import logoImg from "../../assets/St. Lawrence Next Gen Academy logo.png";
+import CbtHistoryPanel from "../../features/cbt/CbtHistoryPanel";
 
 function getCbtPortalUrl() {
   const extUrl = import.meta.env.VITE_CBT_URL;
@@ -1476,128 +1477,7 @@ export default function StudentDashboardView({
 
           {/* ════════════ TAB 3: CBT HISTORY ════════════ */}
           {currentTab === "CBT History" && (
-            <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
-                <div>
-                  <h2 style={{ fontSize: "1.25rem", fontWeight: 900, color: "#101c44", margin: "0 0 4px" }}>
-                    CBT Examination History
-                  </h2>
-                  <p style={{ color: "#94a3b8", fontSize: "0.85rem", margin: 0 }}>
-                    Review past examination attempts, time used, and accuracy metrics.
-                  </p>
-                </div>
-                <a
-                  href={getCbtPortalUrl()}
-                  style={{
-                    padding: "9px 18px",
-                    background: "#101c44",
-                    color: "#ffffff",
-                    borderRadius: "12px",
-                    textDecoration: "none",
-                    fontWeight: 800,
-                    fontSize: "0.82rem",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "6px"
-                  }}
-                >
-                  <SvgIcon name="plus" size={14} color="#fef08a" stroke={2.5} />
-                  <span>Take New CBT Test ↗</span>
-                </a>
-              </div>
-
-              {loadingCbt ? (
-                <div className="student-card" style={{ textAlign: "center", padding: "40px", color: "#94a3b8" }}>
-                  Loading CBT drill attempts...
-                </div>
-              ) : cbtAttempts.length === 0 ? (
-                <div className="student-card" style={{ textAlign: "center", padding: "48px 24px" }}>
-                  <div style={{ width: 64, height: 64, borderRadius: "50%", background: "#f8fafc", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
-                    <SvgIcon name="clock" size={32} color="#94a3b8" />
-                  </div>
-                  <h3 style={{ color: "#101c44", margin: "0 0 8px", fontSize: "1.1rem", fontWeight: 800 }}>
-                    No CBT Tests Taken Yet
-                  </h3>
-                  <p style={{ fontSize: "0.88rem", color: "#64748b", margin: "0 0 20px" }}>
-                    Test your knowledge with our timed JAMB and WAEC exam practice engine.
-                  </p>
-                  <a
-                    href={getCbtPortalUrl()}
-                    style={{
-                      padding: "10px 22px",
-                      background: "#101c44",
-                      color: "#ffffff",
-                      borderRadius: "12px",
-                      textDecoration: "none",
-                      fontWeight: 800,
-                      fontSize: "0.85rem"
-                    }}
-                  >
-                    Start First CBT Drill ↗
-                  </a>
-                </div>
-              ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                  {cbtAttempts.map((att) => {
-                    const formattedDate = new Date(att.createdAt).toLocaleDateString("en-NG", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric"
-                    });
-                    const mins = Math.floor(att.timeSpentSeconds / 60);
-                    const secs = att.timeSpentSeconds % 60;
-
-                    return (
-                      <div key={att.id} className="student-card" style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        padding: "18px 22px",
-                        flexWrap: "wrap",
-                        gap: "14px"
-                      }}>
-                        <div>
-                          <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
-                            <span style={{ background: "rgba(16,28,68,0.06)", color: "#101c44", padding: "2px 8px", borderRadius: "6px", fontSize: "0.72rem", fontWeight: 800 }}>
-                              {att.examType}
-                            </span>
-                            <span style={{ fontWeight: 800, color: "#101c44", fontSize: "0.98rem" }}>
-                              {att.subject}
-                            </span>
-                          </div>
-                          <div style={{ fontSize: "0.76rem", color: "#94a3b8" }}>
-                            {formattedDate} · Time used: {mins}m {secs}s
-                          </div>
-                        </div>
-
-                        <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-                          <div style={{ textAlign: "right" }}>
-                            <div style={{ fontSize: "1.2rem", fontWeight: 900, color: att.percentage >= 60 ? "#16a34a" : "#dc2626" }}>
-                              {att.score} / {att.totalQuestions}
-                            </div>
-                            <div style={{ fontSize: "0.75rem", fontWeight: 800, color: "#94a3b8" }}>
-                              {att.percentage}%
-                            </div>
-                          </div>
-
-                          <span style={{
-                            padding: "6px 12px",
-                            borderRadius: "20px",
-                            fontSize: "0.74rem",
-                            fontWeight: 800,
-                            background: att.percentage >= 75 ? "#dcfce7" : att.percentage >= 50 ? "#fef3c7" : "#fee2e2",
-                            color: att.percentage >= 75 ? "#15803d" : att.percentage >= 50 ? "#b45309" : "#b91c1c"
-                          }}>
-                            {att.percentage >= 75 ? "Distinction" : att.percentage >= 50 ? "Credit" : "Review"}
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+            <CbtHistoryPanel scope="me" />
           )}
 
           {/* ════════════ TAB 4: ASSIGNMENTS ════════════ */}

@@ -40,6 +40,7 @@ router.get('/questions', optionalAuth, cbtController.getQuestions);
 router.post('/exam/start', cbtController.startExam);
 router.post('/exam/submit', optionalAuth, cbtController.submitExam);
 router.get('/attempts/me', authMiddleware, cbtController.getMyAttempts);
+router.get('/attempts/all', authMiddleware, requireMinRole('TEACHER'), cbtController.getAllAttempts);
 
 // ── Teacher & Admin CBT Question Management System ───────────────────────────
 // Metrics & Statistics

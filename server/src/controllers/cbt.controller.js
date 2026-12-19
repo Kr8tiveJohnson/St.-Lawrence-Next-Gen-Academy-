@@ -801,16 +801,16 @@ async function submitExam(req, res) {
     const percentage = totalQuestions > 0 ? parseFloat(((score / totalQuestions) * 100).toFixed(2)) : 0;
 
     let attemptRecord = null;
-    if (req.user && req.user.id) {
+    if (req.user && req.user.id && !req.user.isStandaloneAdmin) {
       attemptRecord = await prisma.cbtAttempt.create({
         data: {
           userId: req.user.id,
-          examType,
+          examType: normalizeExamType(examType),
           subject,
           totalQuestions,
           score,
           percentage,
-          timeSpentSeconds: parseInt(timeSpentSeconds) || 0,
+          timeSpentSeconds: parseInt(timeSpentSeconds, 10) || 0,
           answers: attemptAnswersRecord
         }
       });
@@ -834,18 +834,99 @@ async function submitExam(req, res) {
   }
 }
 
-// ── GET /api/cbt/attempts/me (Student Test History) ─────────────────────────
+function buildAttemptSummary(attempts) {
+  const totalAttempts = attempts.length;
+  if (totalAttempts === 0) {
+    return {
+      totalAttempts: 0,
+      averageAccuracy: 0,
+      bestScore: 0,
+      totalTimeSeconds: 0
+    };
+  }
+  const sumPct = attempts.reduce((acc, a) => acc + (Number(a.percentage) || 0), 0);
+  const bestScore = Math.max(...attempts.map((a) => Number(a.percentage) || 0));
+  const totalTimeSeconds = attempts.reduce((acc, a) => acc + (Number(a.timeSpentSeconds) || 0), 0);
+  return {
+    totalAttempts,
+    averageAccuracy: parseFloat((sumPct / totalAttempts).toFixed(1)),
+    bestScore: parseFloat(bestScore.toFixed(1)),
+    totalTimeSeconds
+  };
+}
+
+// ── GET /api/cbt/attempts/me (Personal Test History for Any User) ───────────
 async function getMyAttempts(req, res) {
   try {
+    if (req.user.isStandaloneAdmin) {
+      return res.json({ attempts: [], summary: buildAttemptSummary([]) });
+    }
     const attempts = await prisma.cbtAttempt.findMany({
       where: { userId: req.user.id },
       orderBy: { createdAt: 'desc' },
-      take: 50
+      take: 100
     });
-    res.json({ attempts });
+    res.json({
+      attempts,
+      summary: buildAttemptSummary(attempts)
+    });
   } catch (error) {
     console.error('getMyAttempts error:', error);
     res.status(500).json({ error: 'Failed to fetch test history' });
+  }
+}
+
+// ── GET /api/cbt/attempts/all (Teacher/Admin All Candidates History) ────────
+async function getAllAttempts(req, res) {
+  try {
+    const { examType, subject, search } = req.query;
+    const where = {};
+    if (examType && examType !== 'ALL') where.examType = normalizeExamType(examType);
+    if (subject && subject !== 'ALL') where.subject = { equals: subject, mode: 'insensitive' };
+
+    const raw = await prisma.cbtAttempt.findMany({
+      where,
+      include: {
+        user: {
+          select: {
+            id: true,
+            email: true,
+            role: true,
+            profile: {
+              select: {
+                fullName: true,
+                surname: true,
+                targetClass: true
+              }
+            }
+          }
+        }
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 200
+    });
+
+    const q = search ? String(search).trim().toLowerCase() : '';
+    const attempts = q
+      ? raw.filter((a) => {
+          const name = a.user?.profile?.fullName || '';
+          const email = a.user?.email || '';
+          return (
+            name.toLowerCase().includes(q) ||
+            email.toLowerCase().includes(q) ||
+            (a.subject || '').toLowerCase().includes(q) ||
+            (a.examType || '').toLowerCase().includes(q)
+          );
+        })
+      : raw;
+
+    res.json({
+      attempts,
+      summary: buildAttemptSummary(attempts)
+    });
+  } catch (error) {
+    console.error('getAllAttempts error:', error);
+    res.status(500).json({ error: 'Failed to fetch examination history' });
   }
 }
 
@@ -959,5 +1040,6 @@ module.exports = {
   startExam,
   submitExam,
   getMyAttempts,
+  getAllAttempts,
   verifyCandidate
 };

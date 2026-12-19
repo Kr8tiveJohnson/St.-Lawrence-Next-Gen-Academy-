@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import client from "../api/client";
 import logoImg from "../assets/St. Lawrence Next Gen Academy logo.png";
 import SchoolDashboardView from "../components/dashboard/SchoolDashboardView";
+import CbtHistoryPanel from "../features/cbt/CbtHistoryPanel";
 
 // ─── SVG Icons Helper ────────────────────────────────────────────────────────
 function Icon({ path, size = 18, color = "currentColor", stroke = 1.8 }) {
@@ -48,6 +49,7 @@ const TEACHER_NAV_GROUPS = [
     items: [
       { id: "Assignments", label: "Assignments Manager", icon: "assignments" },
       { id: "QuestionBank", label: "Question Bank", icon: "questionBank" },
+      { id: "CbtHistory", label: "CBT History", icon: "assignments" },
       { id: "Classrooms", label: "My Classrooms", icon: "courses" },
       { id: "Resources", label: "Resources Library", icon: "resources" }
     ]
@@ -585,6 +587,10 @@ export default function TeacherPage() {
                   All 240 assigned students are synchronized with your academic classes.
                 </div>
               </div>
+            )}
+
+            {activeTab === "CbtHistory" && (
+              <CbtHistoryPanel scope="all" />
             )}
           </div>
         </main>

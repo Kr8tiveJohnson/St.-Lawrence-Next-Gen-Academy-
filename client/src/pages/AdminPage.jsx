@@ -4,6 +4,7 @@ import client from "../api/client";
 import logoImg from "../assets/St. Lawrence Next Gen Academy logo.png";
 import HomepageSettings from "../features/admin/HomepageSettings";
 import SchoolDashboardView from "../components/dashboard/SchoolDashboardView";
+import CbtHistoryPanel from "../features/cbt/CbtHistoryPanel";
 
 // ─── SVG Icon ────────────────────────────────────────────────────────────────
 function Icon({ path, size = 18, color = "currentColor", stroke = 1.8 }) {
@@ -54,6 +55,7 @@ const NAV_GROUPS = [
       { id: "Teachers",    label: "Teachers",           icon: "teachers"  },
       { id: "Courses",     label: "Classrooms & Courses", icon: "courses" },
       { id: "QuestionBank",label: "Question Bank",      icon: "news"      },
+      { id: "CbtHistory",  label: "CBT History",        icon: "analytics" },
       { id: "TipsManager", label: "TIPS Routine",       icon: "fame"      },
       { id: "Resources",   label: "Library Resources",   icon: "analytics" },
     ]
@@ -2238,6 +2240,7 @@ export default function AdminPage() {
       case "Resources":    return <ResourcesManagerTab />;
       case "News":         return <NewsTab />;
       case "Fame":         return <FameTab />;
+      case "CbtHistory":   return <CbtHistoryPanel scope="all" />;
       case "Earnings":     return <EarningsTab stats={stats} />;
       case "Analytics":    return <AnalyticsTab stats={stats} />;
       case "Settings":     return <HomepageSettings />;
