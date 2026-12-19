@@ -480,127 +480,193 @@ button {
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
-/* ── Candidate Entry & Verification (Home Page) ─────────────────── */
+/* ── Candidate Auth / Sign In (Split Institutional Layout) ─────── */
 .cbt-auth-page {
-  min-height: calc(100vh - 70px);
+  min-height: calc(100vh - 64px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 32px 16px 48px;
-  background: radial-gradient(circle at 10% 20%, rgba(223, 169, 33, 0.08) 0%, transparent 40%),
-              radial-gradient(circle at 90% 80%, rgba(16, 28, 68, 0.07) 0%, transparent 50%),
-              linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%);
-  position: relative;
+  padding: 40px 20px;
+  background: #f1f5f9;
+}
+
+.cbt-auth-shell {
+  width: 100%;
+  max-width: 940px;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 20px 50px -24px rgba(15, 23, 42, 0.22);
   overflow: hidden;
 }
 
-.cbt-auth-container {
-  max-width: 520px;
-  width: 100%;
-  margin: 0 auto;
-  position: relative;
-  z-index: 2;
+/* Left Panel — Navy Institutional Brand */
+.cbt-auth-aside {
+  background: linear-gradient(160deg, #091026 0%, #101c44 65%, #162657 100%);
+  color: #ffffff;
+  padding: 40px 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-.cbt-auth-brand {
-  text-align: center;
-  margin-bottom: 24px;
-}
-
-.cbt-auth-logo-box {
-  width: 80px;
-  height: 80px;
-  margin: 0 auto 16px;
-  background: #ffffff;
-  border-radius: 20px;
-  border: 2px solid var(--gold);
-  box-shadow: 0 10px 25px -5px rgba(223, 169, 33, 0.3), 0 0 0 6px rgba(223, 169, 33, 0.1);
+.cbt-auth-aside-brand {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 8px;
-  transition: transform 0.3s ease;
-}
-
-.cbt-auth-logo-box:hover {
-  transform: scale(1.04);
+  gap: 12px;
+  margin-bottom: 32px;
 }
 
 .cbt-auth-logo-img {
-  width: 100%;
-  height: 100%;
+  width: 40px;
+  height: 40px;
   object-fit: contain;
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 4px;
+  flex-shrink: 0;
 }
 
-.cbt-auth-badge {
+.cbt-auth-aside-name {
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.25;
+}
+
+.cbt-auth-aside-sub {
+  font-size: 0.72rem;
+  color: #cbd5e1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.cbt-auth-aside-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  margin-bottom: 10px;
+}
+
+.cbt-auth-aside-title {
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  margin: 0 0 12px;
+}
+
+.cbt-auth-aside-desc {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: rgba(226, 232, 240, 0.82);
+  margin: 0 0 28px;
+}
+
+.cbt-exam-body-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.cbt-exam-body-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.cbt-exam-body-code {
+  font-family: var(--font-heading);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+
+.cbt-exam-body-meta {
+  font-size: 0.74rem;
+  color: rgba(203, 213, 225, 0.75);
+}
+
+.cbt-auth-aside-footer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.76rem;
+  color: rgba(203, 213, 225, 0.75);
+  flex-wrap: wrap;
+}
+
+.cbt-auth-aside-spec {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  background: rgba(16, 28, 68, 0.06);
-  border: 1px solid rgba(16, 28, 68, 0.12);
-  color: var(--navy);
-  padding: 5px 14px;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  margin-bottom: 12px;
+  gap: 6px;
 }
 
-.cbt-badge-dot {
-  color: var(--gold);
-  font-size: 0.75rem;
+/* Right Panel — Clean Form */
+.cbt-auth-main {
+  padding: 36px 38px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.cbt-auth-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #475569;
+  padding: 0;
+  margin-bottom: 24px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.cbt-auth-back:hover {
+  color: var(--navy);
 }
 
 .cbt-auth-title {
   font-family: var(--font-heading);
-  font-size: 1.85rem;
-  font-weight: 900;
-  color: var(--navy);
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: #0f172a;
   letter-spacing: -0.025em;
   margin: 0 0 6px;
 }
 
 .cbt-auth-subtitle {
   font-size: 0.88rem;
-  color: var(--text-muted);
+  color: #64748b;
   line-height: 1.5;
-  margin: 0 auto;
-  max-width: 440px;
-}
-
-/* Card */
-.cbt-auth-card {
-  background: #ffffff;
-  border-radius: 24px;
-  border: 1.5px solid var(--border-strong);
-  box-shadow: 0 20px 45px -12px rgba(16, 28, 68, 0.12), 0 0 1px 1px rgba(223, 169, 33, 0.2);
-  overflow: hidden;
-  position: relative;
-}
-
-.cbt-auth-card-ribbon {
-  height: 4px;
-  background: linear-gradient(90deg, #dfa921 0%, #f4c243 50%, #b8830f 100%);
-}
-
-.cbt-auth-card-body {
-  padding: 32px 28px;
-}
-
-@media (max-width: 480px) {
-  .cbt-auth-card-body {
-    padding: 24px 18px;
-  }
+  margin: 0 0 24px;
 }
 
 /* Handover Box */
 .cbt-handover-box {
-  background: linear-gradient(135deg, rgba(223, 169, 33, 0.1) 0%, rgba(16, 28, 68, 0.04) 100%);
-  border: 1.5px solid var(--gold);
-  border-radius: 14px;
-  padding: 14px 16px;
-  margin-bottom: 22px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-left: 3px solid var(--gold);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -610,71 +676,78 @@ button {
 
 .cbt-handover-tag {
   display: block;
-  font-size: 0.7rem;
-  font-weight: 800;
-  color: #854d0e;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #64748b;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   margin-bottom: 2px;
 }
 
 .cbt-handover-name {
-  font-size: 0.96rem;
-  color: var(--navy);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #0f172a;
   display: block;
 }
 
 .cbt-handover-surname {
-  font-size: 0.78rem;
-  color: var(--text-muted);
+  font-size: 0.76rem;
+  color: #64748b;
 }
 
 .cbt-handover-btn {
-  background: var(--navy);
+  background: #0f172a;
   color: #ffffff;
-  padding: 8px 14px;
-  border-radius: 8px;
-  font-size: 0.8rem;
-  font-weight: 800;
+  padding: 8px 12px;
+  border-radius: 7px;
+  font-size: 0.78rem;
+  font-weight: 600;
   white-space: nowrap;
+}
+
+.cbt-handover-btn:hover {
+  background: var(--navy);
 }
 
 /* Alert Banner */
 .cbt-alert-banner {
   background: #fef2f2;
-  border: 1.5px solid #fca5a5;
-  border-radius: 14px;
-  padding: 14px 16px;
-  margin-bottom: 22px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 20px;
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: 10px;
   color: #991b1b;
 }
 
 .cbt-alert-icon {
-  font-size: 1.25rem;
-  line-height: 1;
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #dc2626;
 }
 
 .cbt-alert-text strong {
   display: block;
-  font-size: 0.9rem;
+  font-size: 0.84rem;
   margin-bottom: 2px;
 }
 
 .cbt-alert-text p {
   margin: 0;
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   line-height: 1.45;
+  color: #7f1d1d;
 }
 
 .cbt-alert-link {
   display: inline-block;
-  margin-top: 8px;
-  color: #b91c1c;
-  font-size: 0.82rem;
-  font-weight: 800;
+  margin-top: 6px;
+  color: #991b1b;
+  font-size: 0.8rem;
+  font-weight: 700;
   text-decoration: underline;
 }
 
@@ -682,7 +755,7 @@ button {
 .cbt-auth-form {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
 .cbt-field-group {
@@ -691,20 +764,20 @@ button {
 }
 
 .cbt-field-label {
-  font-size: 0.88rem;
-  font-weight: 800;
-  color: var(--navy);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #1e293b;
   margin-bottom: 6px;
 }
 
 .cbt-req {
-  color: #ef4444;
+  color: #dc2626;
 }
 
 .cbt-opt {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 500;
-  color: var(--text-light);
+  color: #94a3b8;
 }
 
 .cbt-field-control {
@@ -715,66 +788,170 @@ button {
 
 .cbt-field-icon {
   position: absolute;
-  left: 14px;
+  left: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-light);
+  color: #94a3b8;
   pointer-events: none;
 }
 
 .cbt-field-input {
   width: 100%;
-  height: 50px;
-  padding: 12px 16px 12px 44px;
-  font-size: 0.98rem;
+  height: 44px;
+  padding: 10px 14px 10px 38px;
+  font-size: 0.9rem;
   font-family: inherit;
-  font-weight: 600;
-  color: var(--navy);
-  background: #f8fafc;
-  border: 1.5px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  transition: var(--transition);
+  font-weight: 500;
+  color: #0f172a;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cbt-field-input::placeholder {
+  color: #94a3b8;
+  font-weight: 400;
 }
 
 .cbt-field-input:focus {
   outline: none;
-  background: #ffffff;
-  border-color: var(--gold);
-  box-shadow: 0 0 0 4px rgba(223, 169, 33, 0.16);
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(16, 28, 68, 0.1);
 }
 
 .cbt-field-hint {
-  font-size: 0.76rem;
-  color: var(--text-muted);
+  font-size: 0.74rem;
+  color: #64748b;
   margin-top: 5px;
 }
 
 /* Submit Button */
 .cbt-submit-btn {
   width: 100%;
-  height: 52px;
-  background: linear-gradient(135deg, var(--gold) 0%, #b8830f 100%);
+  height: 46px;
+  background: var(--navy);
   color: #ffffff;
-  border-radius: var(--radius-md);
-  font-size: 1rem;
-  font-weight: 800;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  box-shadow: 0 6px 18px rgba(223, 169, 33, 0.35);
-  margin-top: 6px;
-  transition: var(--transition);
+  gap: 8px;
+  margin-top: 4px;
+  transition: background 0.15s ease, transform 0.1s ease;
 }
 
 .cbt-submit-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(223, 169, 33, 0.45);
+  background: #172a61;
 }
 
 .cbt-submit-btn:active:not(:disabled) {
-  transform: translateY(0);
+  transform: translateY(1px);
+}
+
+.cbt-auth-admin-row {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.cbt-auth-admin-btn {
+  color: var(--navy);
+  font-weight: 700;
+  font-size: 0.78rem;
+  text-decoration: none;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.cbt-auth-admin-btn:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 820px) {
+  .cbt-auth-page {
+    padding: 20px 14px;
+    align-items: flex-start;
+  }
+
+  .cbt-auth-shell {
+    grid-template-columns: 1fr;
+    border-radius: 12px;
+  }
+
+  .cbt-auth-aside {
+    padding: 28px 24px;
+  }
+
+  .cbt-auth-aside-brand {
+    margin-bottom: 20px;
+  }
+
+  .cbt-exam-body-grid {
+    margin-bottom: 18px;
+  }
+
+  .cbt-auth-main {
+    padding: 28px 24px;
+  }
+}
+
+/* ── Topbar Clean Controls ─────────────────────────────────────── */
+.cbt-topbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.cbt-topbar-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+.cbt-topbar-btn-gold {
+  color: #f4c243;
+  border-color: rgba(223, 169, 33, 0.45);
+  background: rgba(223, 169, 33, 0.08);
+}
+
+.cbt-topbar-btn-gold:hover {
+  background: rgba(223, 169, 33, 0.16);
+  border-color: rgba(223, 169, 33, 0.7);
+  color: #fde047;
+}
+
+.cbt-topbar-btn-danger {
+  color: #fda4af;
+  border-color: rgba(244, 63, 94, 0.3);
+  background: rgba(244, 63, 94, 0.08);
+}
+
+.cbt-topbar-btn-danger:hover {
+  background: rgba(244, 63, 94, 0.16);
+  border-color: rgba(244, 63, 94, 0.55);
+  color: #ffe4e6;
 }
 
 .cbt-submit-btn:disabled {

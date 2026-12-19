@@ -177,79 +177,53 @@ export default function CbtPortal() {
 
           {activeCandidate && (
             <button
+              type="button"
               onClick={() => setView('history')}
-              style={{
-                color: '#ffffff',
-                fontSize: '0.82rem',
-                fontWeight: 700,
-                padding: '6px 14px',
-                borderRadius: '8px',
-                border: '1px solid rgba(255,255,255,0.2)',
-                background: 'rgba(255,255,255,0.08)',
-                cursor: 'pointer'
-              }}
+              className="cbt-topbar-btn"
             >
-              📊 History
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              History
             </button>
           )}
 
           {isTeacherOrAdmin && (
             <button
+              type="button"
               onClick={() => setView('bank')}
-              style={{
-                color: '#dfa921',
-                fontSize: '0.82rem',
-                fontWeight: 800,
-                padding: '6px 14px',
-                borderRadius: '8px',
-                border: '1px solid #dfa921',
-                background: 'rgba(223, 169, 33, 0.1)',
-                cursor: 'pointer'
-              }}
+              className="cbt-topbar-btn cbt-topbar-btn-gold"
             >
-              ⚙️ Question Bank
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+              </svg>
+              Question Bank
             </button>
           )}
 
           <button
             type="button"
             onClick={goToDashboard}
-            style={{
-              color: '#ffffff',
-              fontSize: '0.82rem',
-              fontWeight: 800,
-              padding: '6px 14px',
-              borderRadius: '8px',
-              border: '1px solid var(--gold, #dfa921)',
-              background: 'linear-gradient(135deg, rgba(223, 169, 33, 0.3), rgba(223, 169, 33, 0.12))',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              transition: 'all 0.2s',
-              boxShadow: '0 2px 8px rgba(0,0,0,0.2)'
-            }}
+            className="cbt-topbar-btn"
           >
-            <span>←</span> Go Back to Dashboard
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+            Dashboard
           </button>
 
           {activeCandidate && (
             <button
+              type="button"
               onClick={() => {
                 if (typeof logout === 'function') logout();
                 setCandidate(null);
                 setView('home_login');
               }}
-              style={{
-                color: '#fca5a5',
-                fontSize: '0.8rem',
-                fontWeight: 700,
-                padding: '6px 10px',
-                borderRadius: '8px',
-                border: '1px solid rgba(239,68,68,0.3)',
-                background: 'rgba(239,68,68,0.1)',
-                cursor: 'pointer'
-              }}
+              className="cbt-topbar-btn cbt-topbar-btn-danger"
             >
               Sign Out
             </button>
