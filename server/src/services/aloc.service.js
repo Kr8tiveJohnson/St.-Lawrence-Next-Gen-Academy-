@@ -98,36 +98,59 @@ function mapSubjectToAloc(subject) {
 }
 
 /**
+ * Convert simple HTML tags/entities from ALOC question text into clean readable text.
+ */
+function cleanHtmlText(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/p>/gi, '\n')
+    .replace(/<sup>(.*?)<\/sup>/gi, '^($1)')
+    .replace(/<sub>(.*?)<\/sub>/gi, '_($1)')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
  * Normalize a single raw ALOC question object (v1 OR v2) into our CbtQuestion schema.
  */
 function normalizeAlocQuestion(raw, examType, subject) {
   if (!raw) return null;
 
-  const questionText = String(raw.question || '').trim();
+  // v1 uses `text`, legacy v2 uses `question`
+  const questionText = cleanHtmlText(raw.text || raw.question || '');
   if (!questionText) return null;
 
-  // Options can come as { a, b, c, d } (v1 / some v2) or option_a..option_d (legacy v2)
+  // Options can come as { A, B, C, D } (v1), { a, b, c, d } (v2), or option_a..option_d (legacy v2)
   const optsObj = raw.options || raw.option || {};
-  const optA = optsObj.a ?? optsObj.A ?? raw.option_a ?? '';
-  const optB = optsObj.b ?? optsObj.B ?? raw.option_b ?? '';
-  const optC = optsObj.c ?? optsObj.C ?? raw.option_c ?? '';
-  const optD = optsObj.d ?? optsObj.D ?? raw.option_d ?? '';
-  const optE = optsObj.e ?? optsObj.E ?? raw.option_e ?? null;
+  const optA = optsObj.A ?? optsObj.a ?? raw.option_a ?? '';
+  const optB = optsObj.B ?? optsObj.b ?? raw.option_b ?? '';
+  const optC = optsObj.C ?? optsObj.c ?? raw.option_c ?? '';
+  const optD = optsObj.D ?? optsObj.d ?? raw.option_d ?? '';
+  const optE = optsObj.E ?? optsObj.e ?? raw.option_e ?? null;
 
   const options = [
-    { id: 'A', text: String(optA).trim() },
-    { id: 'B', text: String(optB).trim() },
-    { id: 'C', text: String(optC).trim() },
-    { id: 'D', text: String(optD).trim() }
+    { id: 'A', text: cleanHtmlText(optA) },
+    { id: 'B', text: cleanHtmlText(optB) },
+    { id: 'C', text: cleanHtmlText(optC) },
+    { id: 'D', text: cleanHtmlText(optD) }
   ];
-  if (optE && String(optE).trim()) {
-    options.push({ id: 'E', text: String(optE).trim() });
+  if (optE && cleanHtmlText(optE)) {
+    options.push({ id: 'E', text: cleanHtmlText(optE) });
   }
 
   // Require at least A and B to be non-empty
   if (!options[0].text || !options[1].text) return null;
 
-  const answerRaw = String(raw.answer || '').trim().toUpperCase();
+  // v1 uses `correctAnswer`, legacy v2 uses `answer`
+  const answerRaw = String(raw.correctAnswer || raw.answer || '').trim().toUpperCase();
   const correctOption = ['A', 'B', 'C', 'D', 'E'].includes(answerRaw) ? answerRaw : null;
   if (!correctOption) return null;
 
@@ -136,9 +159,14 @@ function normalizeAlocQuestion(raw, examType, subject) {
 
   const canonicalExam = normalizeExamType(examType);
   const explanation = raw.solution || raw.explanation || null;
-  const passageText = raw.section && String(raw.section).trim() ? String(raw.section).trim() : null;
-  const imageUrl = raw.image && String(raw.image).trim() ? String(raw.image).trim() : null;
-  const topic = (raw.topic && String(raw.topic).trim()) || `${canonicalExam} Past Question`;
+  const passageText = raw.section && String(raw.section).trim() ? cleanHtmlText(raw.section) : null;
+  const imageUrl = (raw.imageUrl || raw.image) && String(raw.imageUrl || raw.image).trim()
+    ? String(raw.imageUrl || raw.image).trim()
+    : null;
+  const topic =
+    (raw.topic && String(raw.topic).trim()) ||
+    (raw.category && raw.category !== 'others' && String(raw.category).trim()) ||
+    `${canonicalExam} Past Question`;
 
   return {
     examType: canonicalExam,
@@ -151,7 +179,7 @@ function normalizeAlocQuestion(raw, examType, subject) {
     questionText,
     options,
     correctOption,
-    explanation: explanation ? String(explanation).trim() : null,
+    explanation: explanation ? cleanHtmlText(explanation) : null,
     passageText,
     imageUrl,
     origin: 'PAST_QUESTION',
