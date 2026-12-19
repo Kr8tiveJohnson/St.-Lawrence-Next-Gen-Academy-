@@ -119,7 +119,7 @@ export default function CbtCandidateLogin({ onCandidateVerified, onGoToBank }) {
                     setSurname(detectedSurname);
                     verifySurname(detectedSurname, user?.email || '').then((res) => {
                       if (res && res.user) onCandidateVerified(res.user);
-                    }).catch(() => {});
+                    }).catch(() => { });
                   }}
                 >
                   Continue as {detectedSurname} →
@@ -135,7 +135,7 @@ export default function CbtCandidateLogin({ onCandidateVerified, onGoToBank }) {
                   <strong>Student Account Not Found</strong>
                   <p>{errorMsg}</p>
                   <a
-                    href="http://localhost:5173/login"
+                    href="/login"
                     target="_blank"
                     rel="noreferrer"
                     className="cbt-alert-link"
@@ -269,7 +269,7 @@ export default function CbtCandidateLogin({ onCandidateVerified, onGoToBank }) {
               <span>←</span> Go Back to Dashboard
             </button>
             <span style={{ color: 'rgba(255,255,255,0.3)' }}>•</span>
-            <a href="http://localhost:5173" target="_blank" rel="noreferrer">
+            <a href="/" target="_blank" rel="noreferrer">
               Visit Main Academy Website ↗
             </a>
           </div>

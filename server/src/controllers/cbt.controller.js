@@ -7,6 +7,12 @@ const {
   processBatchImport
 } = require('../services/cbtQuestion.service');
 const { generateAiQuestions } = require('../services/cbtAiGenerator.service');
+const {
+  getAlocConfig,
+  isAlocConfigured,
+  normalizeExamType,
+  syncAlocQuestionsToDb
+} = require('../services/aloc.service');
 
 // ── GET /api/cbt/admin/stats (Comprehensive Real-time Database Metrics) ─────
 async function getAdminStats(req, res) {
@@ -16,6 +22,7 @@ async function getAdminStats(req, res) {
       jambCount,
       waecCount,
       necoCount,
+      postUtmeCount,
       internalCount,
       approvedCount,
       pendingCount,
@@ -30,6 +37,7 @@ async function getAdminStats(req, res) {
       prisma.cbtQuestion.count({ where: { examType: 'JAMB' } }),
       prisma.cbtQuestion.count({ where: { examType: 'WAEC' } }),
       prisma.cbtQuestion.count({ where: { examType: 'NECO' } }),
+      prisma.cbtQuestion.count({ where: { examType: 'POST-UTME' } }),
       prisma.cbtQuestion.count({ where: { examType: 'INTERNAL' } }),
       prisma.cbtQuestion.count({ where: { status: 'APPROVED' } }),
       prisma.cbtQuestion.count({ where: { status: 'PENDING_REVIEW' } }),
@@ -55,6 +63,7 @@ async function getAdminStats(req, res) {
         JAMB: jambCount,
         WAEC: waecCount,
         NECO: necoCount,
+        'POST-UTME': postUtmeCount,
         INTERNAL: internalCount
       },
       byStatus: {
@@ -564,7 +573,7 @@ async function createSubject(req, res) {
         name: name.trim(),
         code: code ? code.trim().toUpperCase() : null,
         icon: icon || '📚',
-        examTypes: examTypes || ['JAMB', 'WAEC', 'NECO', 'INTERNAL'],
+        examTypes: examTypes || ['JAMB', 'WAEC', 'NECO', 'POST-UTME', 'INTERNAL'],
         description: description || null
       }
     });
@@ -599,56 +608,140 @@ async function createTopic(req, res) {
   }
 }
 
-// ── POST /api/cbt/exam/start (Generates Timed Exam from DB) ─────────────────
+// ── GET /api/cbt/aloc/status (Safe status check — never exposes API key) ───
+async function getAlocStatus(req, res) {
+  const cfg = getAlocConfig();
+  res.json({
+    configured: cfg.configured,
+    mode: cfg.mode,
+    supportedExams: ['WAEC', 'JAMB', 'NECO', 'POST-UTME']
+  });
+}
+
+// ── POST /api/cbt/questions/aloc-sync (Teacher/Admin sync from ALOC API) ───
+async function syncFromAloc(req, res) {
+  try {
+    if (!isAlocConfigured()) {
+      return res.status(400).json({
+        error: 'ALOC_API_KEY is not configured in server environment variables.'
+      });
+    }
+
+    const {
+      examType = 'JAMB',
+      subject = 'Mathematics',
+      year = null,
+      count = 20
+    } = req.body || {};
+
+    const result = await syncAlocQuestionsToDb({
+      examType,
+      subject,
+      year: year ? parseInt(year, 10) : null,
+      count: Math.min(Math.max(parseInt(count, 10) || 20, 1), 40),
+      authorId: req.user?.id || null
+    });
+
+    res.json({
+      message: `Synced ${result.savedCount} new ${normalizeExamType(examType)} ${subject} questions from ALOC (${result.duplicateCount} duplicates skipped).`,
+      ...result
+    });
+  } catch (error) {
+    console.error('syncFromAloc error:', error);
+    res.status(502).json({ error: error.message || 'Failed to sync questions from ALOC API' });
+  }
+}
+
+// ── POST /api/cbt/exam/start (Generates Timed Exam from DB + ALOC cache) ───
 async function startExam(req, res) {
   try {
     const {
       examType = 'JAMB',
       subject = 'Mathematics',
       questionCount = 20,
-      durationMinutes = 20
+      durationMinutes = 20,
+      year = null
     } = req.body;
+
+    const canonicalExam = examType && examType !== 'ALL' ? normalizeExamType(examType) : 'ALL';
+    const requestedCount = Math.min(Math.max(parseInt(questionCount, 10) || 20, 1), 60);
 
     const where = {
       status: 'APPROVED',
       isPublished: true
     };
-    if (examType && examType !== 'ALL') where.examType = examType;
+    if (canonicalExam !== 'ALL') where.examType = canonicalExam;
     if (subject && subject !== 'ALL') where.subject = { equals: subject, mode: 'insensitive' };
 
-    // Fetch candidate questions from database (correctOption & explanation strictly excluded)
-    const pool = await prisma.cbtQuestion.findMany({
+    const selectFields = {
+      id: true,
+      examType: true,
+      subject: true,
+      topic: true,
+      year: true,
+      difficulty: true,
+      questionType: true,
+      questionText: true,
+      options: true,
+      passageText: true,
+      imageUrl: true,
+      sourceName: true
+    };
+
+    // 1. Query cached approved questions in local database (correctOption & explanation excluded)
+    let pool = await prisma.cbtQuestion.findMany({
       where,
-      select: {
-        id: true,
-        examType: true,
-        subject: true,
-        topic: true,
-        year: true,
-        difficulty: true,
-        questionType: true,
-        questionText: true,
-        options: true,
-        passageText: true,
-        imageUrl: true
-      }
+      select: selectFields
     });
 
-    if (pool.length === 0) {
-      return res.status(404).json({
-        error: `No approved questions found in database for ${examType} ${subject}. Please add and approve questions first.`
-      });
+    // 2. If local DB has fewer questions than requested and ALOC is configured, fetch & cache
+    let alocNotice = null;
+    if (
+      pool.length < requestedCount &&
+      canonicalExam !== 'INTERNAL' &&
+      canonicalExam !== 'ALL' &&
+      subject &&
+      subject !== 'ALL' &&
+      isAlocConfigured()
+    ) {
+      try {
+        await syncAlocQuestionsToDb({
+          examType: canonicalExam,
+          subject,
+          year: year ? parseInt(year, 10) : null,
+          count: Math.max(requestedCount, 20)
+        });
+
+        pool = await prisma.cbtQuestion.findMany({
+          where,
+          select: selectFields
+        });
+      } catch (alocErr) {
+        console.warn('ALOC auto-fetch failed during startExam:', alocErr.message);
+        alocNotice = alocErr.message;
+      }
     }
 
-    const count = Math.min(parseInt(questionCount) || 20, pool.length);
+    if (pool.length === 0) {
+      const hint = !isAlocConfigured()
+        ? 'No approved questions found in the database yet. Set ALOC_API_KEY on the server or add questions in the Question Bank.'
+        : alocNotice
+        ? `No questions found in database and ALOC returned: ${alocNotice}`
+        : `No approved questions found for ${canonicalExam} ${subject}.`;
+
+      return res.status(404).json({ error: hint });
+    }
+
+    const count = Math.min(requestedCount, pool.length);
     const shuffled = [...pool].sort(() => 0.5 - Math.random());
     const selectedQuestions = shuffled.slice(0, count);
 
     res.json({
-      examType,
+      examType: canonicalExam,
       subject,
       totalQuestions: selectedQuestions.length,
-      durationMinutes: parseInt(durationMinutes) || 20,
+      durationMinutes: parseInt(durationMinutes, 10) || 20,
+      source: selectedQuestions.some((q) => q.sourceName?.startsWith('ALOC')) ? 'ALOC' : 'DATABASE',
       questions: selectedQuestions
     });
   } catch (error) {
@@ -858,6 +951,8 @@ module.exports = {
   getImportTemplate,
   getImportHistory,
   aiGenerate,
+  getAlocStatus,
+  syncFromAloc,
   getSubjects,
   createSubject,
   createTopic,

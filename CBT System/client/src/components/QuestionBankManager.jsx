@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import client from '../api/client';
 import { useAuth } from '../context/AuthContext';
 
-const EXAM_TYPES = ['ALL', 'JAMB', 'WAEC', 'NECO', 'INTERNAL'];
+const EXAM_TYPES = ['ALL', 'WAEC', 'JAMB', 'NECO', 'POST-UTME', 'INTERNAL'];
 const SUBJECTS = ['ALL', 'Mathematics', 'English Language', 'Physics', 'Chemistry', 'Biology', 'Economics'];
 
 export default function QuestionBankManager({ onBack }) {
@@ -328,9 +328,10 @@ export default function QuestionBankManager({ onBack }) {
                     onChange={(e) => setForm({ ...form, examType: e.target.value })}
                     style={{ ...selectStyle, width: '100%' }}
                   >
-                    <option value="JAMB">JAMB</option>
                     <option value="WAEC">WAEC</option>
+                    <option value="JAMB">JAMB / UTME</option>
                     <option value="NECO">NECO</option>
+                    <option value="POST-UTME">POST-UTME</option>
                     <option value="INTERNAL">INTERNAL</option>
                   </select>
                 </div>

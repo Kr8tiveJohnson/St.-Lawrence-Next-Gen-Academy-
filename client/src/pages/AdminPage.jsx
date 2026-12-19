@@ -1716,7 +1716,7 @@ function QuestionBankTab() {
             { id: 'list', label: '📋 All Questions' },
             { id: 'create', label: '+ Create Question' },
             { id: 'import', label: '📥 Bulk Import' },
-            { id: 'ai', label: '⚡ Question Generator' },
+            { id: 'generate', label: '📝 Question Generator' },
             { id: 'history', label: '📜 Import History' },
           ].map(v => (
             <button key={v.id} onClick={() => { setView(v.id); if (v.id === 'list') { setEditingId(null); setForm(EMPTY_FORM); } }}
@@ -2049,11 +2049,11 @@ function QuestionBankTab() {
       )}
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* VIEW: AI GENERATE ───────────────────────────────────────────────────  */}
+      {/* VIEW: QUESTION GENERATE ──────────────────────────────────────────  */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {view === 'ai' && (
+      {view === 'generate' && (
         <div style={{ background: '#fff', borderRadius: '16px', padding: '28px', border: '1px solid #f0f4f8', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-          <h3 style={{ margin: '0 0 6px', fontSize: '1.05rem', fontWeight: 800, color: '#0f2144' }}>⚡ Syllabus Question Generator</h3>
+          <h3 style={{ margin: '0 0 6px', fontSize: '1.05rem', fontWeight: 800, color: '#0f2144' }}>📝 Syllabus Question Generator</h3>
           <p style={{ margin: '0 0 20px', fontSize: '0.83rem', color: '#64748b' }}>
             Generates curriculum-aligned JAMB/WAEC/NECO questions using the Nigerian syllabus knowledge bank.
             All generated questions are saved as <b>Pending Review</b> — you must approve before they appear on student exams.
@@ -2090,7 +2090,7 @@ function QuestionBankTab() {
             </div>
 
             <button type="submit" disabled={aiLoading} style={btn('#6366f1', '#fff', { padding: '11px 28px', fontSize: '0.9rem', opacity: aiLoading ? 0.7 : 1 })}>
-              {aiLoading ? '⏳ Generating...' : '⚡ Generate Questions'}
+              {aiLoading ? '⏳ Generating...' : '📝 Generate Questions'}
             </button>
           </form>
 

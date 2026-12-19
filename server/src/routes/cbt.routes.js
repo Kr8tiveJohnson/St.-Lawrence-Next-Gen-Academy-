@@ -34,6 +34,7 @@ async function optionalAuth(req, res, next) {
 
 // ── Public & Student CBT endpoints ───────────────────────────────────────────
 router.post('/verify-candidate', cbtController.verifyCandidate);
+router.get('/aloc/status', cbtController.getAlocStatus);
 router.get('/subjects', cbtController.getSubjects);
 router.get('/questions', optionalAuth, cbtController.getQuestions);
 router.post('/exam/start', cbtController.startExam);
@@ -49,7 +50,10 @@ router.get('/questions/import-template', cbtController.getImportTemplate);
 router.get('/questions/import-history', authMiddleware, requireMinRole('TEACHER'), cbtController.getImportHistory);
 router.post('/questions/import', authMiddleware, requireMinRole('TEACHER'), cbtController.importQuestions);
 
-// AI Question Generation
+// ALOC Question Bank Sync
+router.post('/questions/aloc-sync', authMiddleware, requireMinRole('TEACHER'), cbtController.syncFromAloc);
+
+// Question Generation
 router.post('/questions/ai-generate', authMiddleware, requireMinRole('TEACHER'), cbtController.aiGenerate);
 
 // Bulk Actions (Approve, Reject, Archive, Publish, Delete)

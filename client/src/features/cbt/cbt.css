@@ -215,6 +215,8 @@ button {
 .cbt-badge-jamb { background: #e0f2fe; color: #0369a1; }
 .cbt-badge-waec { background: #fef3c7; color: #92400e; }
 .cbt-badge-neco { background: #f3e8ff; color: #6b21a8; }
+.cbt-badge-post-utme { background: #fce7f3; color: #9d174d; }
+.cbt-badge-internal,
 .cbt-badge-mock { background: #dcfce7; color: #15803d; }
 
 .cbt-question-text {

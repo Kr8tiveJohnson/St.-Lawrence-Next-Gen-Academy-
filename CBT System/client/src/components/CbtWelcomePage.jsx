@@ -5,7 +5,7 @@ import { goToDashboard } from '../utils/navigation';
 const DEFAULT_SUBJECTS = [
   { name: 'Mathematics', icon: '📐', desc: 'Algebra, Calculus, Geometry & General Math' },
   { name: 'English Language', icon: '📖', desc: 'Comprehension, Lexis, Structure & Oral' },
-  { name: 'Physics', icon: '⚡', desc: 'Mechanics, Electricity, Waves & Optics' },
+  { name: 'Physics', icon: '⚛️', desc: 'Mechanics, Electricity, Waves & Optics' },
   { name: 'Chemistry', icon: '🧪', desc: 'Organic, Inorganic & Physical Chemistry' },
   { name: 'Biology', icon: '🧬', desc: 'Cell biology, Genetics, Ecology & Anatomy' },
   { name: 'Economics', icon: '📈', desc: 'Micro, Macro, Monetary & International Trade' },
@@ -14,9 +14,10 @@ const DEFAULT_SUBJECTS = [
 ];
 
 const EXAM_TYPES = [
-  { id: 'JAMB', label: 'JAMB UTME', badge: 'Entrance Mock', icon: '🎯' },
-  { id: 'WAEC', label: 'WAEC SSCE', badge: 'Senior Secondary', icon: '📝' },
+  { id: 'WAEC', label: 'WAEC SSCE', badge: 'West African Exams', icon: '📝' },
+  { id: 'JAMB', label: 'JAMB / UTME', badge: 'Entrance Mock', icon: '🎯' },
   { id: 'NECO', label: 'NECO SSCE', badge: 'National Syllabus', icon: '📚' },
+  { id: 'POST-UTME', label: 'POST-UTME', badge: 'University Entry', icon: '🎓' },
   { id: 'INTERNAL', label: 'Academy Mock', badge: 'St. Lawrence Internal', icon: '🏛️' }
 ];
 

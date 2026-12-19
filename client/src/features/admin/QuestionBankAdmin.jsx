@@ -191,7 +191,7 @@ export default function QuestionBankAdmin() {
             onClick={() => setAiModalOpen(true)}
             style={actionBtnStyle('#dfa921', '#0a1628')}
           >
-            <span>⚡</span> Question Generator
+            <span>📝</span> Question Generator
           </button>
 
           <button
@@ -1592,7 +1592,7 @@ function AiGeneratorModal({ subjects, onClose, onGenerated }) {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid #e2e8f0' }}>
           <div>
             <h2 style={{ margin: '0 0 4px', fontSize: '1.35rem', fontWeight: 900, color: 'var(--navy)' }}>
-              ⚡ Syllabus Question Generator
+              📝 Syllabus Question Generator
             </h2>
             <span style={{ fontSize: '0.82rem', color: '#64748b' }}>
               Synthesizes new syllabus-aligned questions as Pending Review drafts
