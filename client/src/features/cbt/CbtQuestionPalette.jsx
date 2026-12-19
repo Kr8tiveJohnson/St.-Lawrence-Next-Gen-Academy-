@@ -11,36 +11,40 @@ export default function CbtQuestionPalette({
   const answeredCount = Object.keys(answers).length;
   const flaggedCount = flagged.size;
   const unansweredCount = questions.length - answeredCount;
+  const pct = questions.length > 0 ? Math.round((answeredCount / questions.length) * 100) : 0;
 
   return (
-    <div className="cbt-palette-card">
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.05rem', fontWeight: 800, color: 'var(--navy)' }}>
-          Question Matrix
-        </h3>
-        <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-          {answeredCount}/{questions.length} Answered
-        </span>
+    <aside className="cbt-nav-panel">
+      <div className="cbt-nav-head">
+        <div>
+          <h3 className="cbt-nav-title">Question Navigator</h3>
+          <span className="cbt-nav-sub">{answeredCount} of {questions.length} answered</span>
+        </div>
+        <span className="cbt-nav-pct">{pct}%</span>
       </div>
 
-      {/* Grid of questions */}
-      <div className="cbt-palette-grid">
+      <div className="cbt-nav-progress">
+        <div className="cbt-nav-progress-fill" style={{ width: `${pct}%` }} />
+      </div>
+
+      <div className="cbt-nav-grid">
         {questions.map((q, idx) => {
           const isCurrent = idx === currentIndex;
           const isAnswered = !!answers[q.id];
           const isFlagged = flagged.has(q.id);
 
-          let pillClass = 'cbt-q-pill';
-          if (isAnswered) pillClass += ' answered';
-          if (isFlagged) pillClass += ' flagged';
-          if (isCurrent) pillClass += ' current';
+          const classes = ['cbt-nav-num'];
+          if (isAnswered) classes.push('is-answered');
+          if (isFlagged) classes.push('is-flagged');
+          if (isCurrent) classes.push('is-current');
 
           return (
             <button
               key={q.id}
+              type="button"
               onClick={() => onSelectIndex(idx)}
-              className={pillClass}
-              title={`Question ${idx + 1}: ${isAnswered ? 'Answered' : 'Unanswered'}${isFlagged ? ' (Marked for review)' : ''}`}
+              className={classes.join(' ')}
+              title={`Question ${idx + 1}${isAnswered ? ' (Answered)' : ''}${isFlagged ? ' (Flagged)' : ''}`}
             >
               {idx + 1}
             </button>
@@ -48,36 +52,31 @@ export default function CbtQuestionPalette({
         })}
       </div>
 
-      {/* Legend */}
-      <div className="cbt-legend">
-        <div className="cbt-legend-item">
-          <span className="cbt-dot cbt-dot-answered" />
-          <span>Answered ({answeredCount})</span>
+      <div className="cbt-nav-legend">
+        <div className="cbt-legend-row">
+          <span className="cbt-swatch cbt-swatch-answered" />
+          <span>Answered</span>
+          <strong className="cbt-legend-count">{answeredCount}</strong>
         </div>
-        <div className="cbt-legend-item">
-          <span className="cbt-dot cbt-dot-unanswered" />
-          <span>Unanswered ({unansweredCount})</span>
+        <div className="cbt-legend-row">
+          <span className="cbt-swatch cbt-swatch-unanswered" />
+          <span>Unanswered</span>
+          <strong className="cbt-legend-count">{unansweredCount}</strong>
         </div>
-        <div className="cbt-legend-item">
-          <span className="cbt-dot cbt-dot-flagged" />
-          <span>Marked for Review ({flaggedCount})</span>
-        </div>
-        <div className="cbt-legend-item">
-          <span className="cbt-dot cbt-dot-current" />
-          <span>Active Question</span>
+        <div className="cbt-legend-row">
+          <span className="cbt-swatch cbt-swatch-flagged" />
+          <span>Flagged for review</span>
+          <strong className="cbt-legend-count">{flaggedCount}</strong>
         </div>
       </div>
 
-      {/* Submit Button */}
-      <div style={{ marginTop: '24px' }}>
-        <button
-          onClick={onSubmitClick}
-          className="cbt-btn cbt-btn-danger"
-          style={{ width: '100%', justifyContent: 'center', padding: '12px' }}
-        >
-          Finish & Submit Exam
-        </button>
-      </div>
-    </div>
+      <button
+        type="button"
+        onClick={onSubmitClick}
+        className="cbt-nav-submit-btn"
+      >
+        Submit Examination
+      </button>
+    </aside>
   );
 }

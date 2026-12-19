@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import CbtQuestionPalette from './CbtQuestionPalette';
 import CbtCalculator from './CbtCalculator';
+import logoImg from '../../assets/St. Lawrence Next Gen Academy logo.png';
 
 export default function CbtExamHall({
   examMeta,
@@ -10,18 +11,17 @@ export default function CbtExamHall({
   onExamExit
 }) {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [answers, setAnswers] = useState({}); // { [questionId]: 'A' | 'B' | 'C' | 'D' }
-  const [flagged, setFlagged] = useState(new Set()); // Set of question IDs
+  const [answers, setAnswers] = useState({});
+  const [flagged, setFlagged] = useState(new Set());
   const [secondsRemaining, setSecondsRemaining] = useState(durationMinutes * 60);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [showCalculator, setShowCalculator] = useState(false);
-  const [fontSize, setFontSize] = useState('normal'); // 'normal' | 'large' | 'xlarge'
+  const [fontSize, setFontSize] = useState('normal'); // 'normal' | 'large'
   const [submitting, setSubmitting] = useState(false);
 
   const timerRef = useRef(null);
   const totalSeconds = durationMinutes * 60;
 
-  // Auto-submit when time expires
   const handleAutoSubmit = useCallback(() => {
     if (submitting) return;
     setSubmitting(true);
@@ -29,7 +29,6 @@ export default function CbtExamHall({
     onExamFinish({ answers, timeSpentSeconds: timeSpent });
   }, [submitting, totalSeconds, secondsRemaining, answers, onExamFinish]);
 
-  // Countdown timer
   useEffect(() => {
     timerRef.current = setInterval(() => {
       setSecondsRemaining((prev) => {
@@ -46,8 +45,11 @@ export default function CbtExamHall({
   }, [handleAutoSubmit]);
 
   const currentQ = questions[currentIndex] || {};
+  const isFlagged = flagged.has(currentQ.id);
+  const answeredCount = Object.keys(answers).length;
+  const unansweredCount = questions.length - answeredCount;
+  const isLast = currentIndex === questions.length - 1;
 
-  // Option selection
   const handleSelectOption = (optId) => {
     setAnswers((prev) => ({
       ...prev,
@@ -55,28 +57,22 @@ export default function CbtExamHall({
     }));
   };
 
-  // Flag toggle
   const handleToggleFlag = () => {
     setFlagged((prev) => {
       const next = new Set(prev);
-      if (next.has(currentQ.id)) {
-        next.delete(currentQ.id);
-      } else {
-        next.add(currentQ.id);
-      }
+      if (next.has(currentQ.id)) next.delete(currentQ.id);
+      else next.add(currentQ.id);
       return next;
     });
   };
 
-  // Keyboard navigation & shortcuts
   useEffect(() => {
     const handleKeyDown = (e) => {
-      // Don't trigger shortcuts if modal or calculator is focused on typing
       if (showSubmitModal || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-
       const key = e.key.toLowerCase();
-      if (['a', 'b', 'c', 'd'].includes(key)) {
-        handleSelectOption(key.toUpperCase());
+      if (['a', 'b', 'c', 'd', 'e'].includes(key)) {
+        const exists = (currentQ.options || []).some((o) => o.id.toUpperCase() === key.toUpperCase());
+        if (exists) handleSelectOption(key.toUpperCase());
       } else if (key === 'n' || e.key === 'ArrowRight') {
         if (currentIndex < questions.length - 1) setCurrentIndex((i) => i + 1);
       } else if (key === 'p' || e.key === 'ArrowLeft') {
@@ -95,11 +91,8 @@ export default function CbtExamHall({
 
   const minutes = Math.floor(secondsRemaining / 60);
   const seconds = secondsRemaining % 60;
-  const isTimeWarning = secondsRemaining <= 300; // Under 5 minutes
-
-  const formatTimer = () => {
-    return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-  };
+  const isTimeWarning = secondsRemaining <= 300;
+  const formatTimer = () => `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 
   const handleManualSubmit = () => {
     setSubmitting(true);
@@ -107,235 +100,267 @@ export default function CbtExamHall({
     onExamFinish({ answers, timeSpentSeconds: timeSpent });
   };
 
-  // Font size multiplier
-  const fontStyle = {
-    fontSize: fontSize === 'xlarge' ? '1.35rem' : fontSize === 'large' ? '1.2rem' : '1.05rem'
-  };
+  const progressPct = questions.length > 0 ? ((currentIndex + 1) / questions.length) * 100 : 0;
+  const questionFontSize = fontSize === 'large' ? '1.14rem' : '1rem';
+
+  const topicLabel =
+    currentQ.topic && !currentQ.topic.toLowerCase().includes('past question')
+      ? currentQ.topic
+      : null;
 
   return (
-    <div>
-      {/* Top Navigation & Clock */}
-      <header className="cbt-topbar">
-        <div className="cbt-brand">
-          <div className="cbt-logo-badge">🏛️</div>
-          <div className="cbt-brand-text">
-            <h1>{examMeta.subject || 'Examination'}</h1>
-            <span>{examMeta.examType || 'CBT'} Session • {questions.length} Questions</span>
+    <div className="cbt-hall-shell">
+      {/* ── Crisp Institutional Topbar ── */}
+      <header className="cbt-hall-topbar">
+        <div className="cbt-hall-brand">
+          <img src={logoImg} alt="St. Lawrence" className="cbt-hall-logo" />
+          <div>
+            <div className="cbt-hall-subject">{examMeta.subject || 'Examination'}</div>
+            <div className="cbt-hall-session">
+              {examMeta.examType || 'CBT'} · {questions.length} Questions
+              {examMeta.candidateName ? ` · ${examMeta.candidateName}` : ''}
+            </div>
           </div>
         </div>
 
-        {/* Center Clock */}
-        <div className={`cbt-timer-box ${isTimeWarning ? 'timer-warning' : ''}`}>
-          <span>⏱️</span>
+        <div className={`cbt-hall-timer ${isTimeWarning ? 'is-warning' : ''}`}>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
           <span>{formatTimer()}</span>
         </div>
 
-        {/* Right Tools: Font Scaler, Calculator, Exit */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div className="cbt-hall-tools">
           <button
+            type="button"
             onClick={() => setShowCalculator((prev) => !prev)}
-            style={{
-              padding: '6px 12px',
-              borderRadius: '8px',
-              background: showCalculator ? 'var(--gold)' : 'rgba(255,255,255,0.1)',
-              color: '#fff',
-              fontSize: '0.85rem',
-              fontWeight: 700,
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px'
-            }}
-            title="Toggle On-Screen Calculator"
+            className={`cbt-topbar-btn ${showCalculator ? 'cbt-topbar-btn-gold' : ''}`}
+            title="Toggle Calculator"
           >
-            🧮 Calculator
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="4" y="2" width="16" height="20" rx="2" />
+              <line x1="8" y1="6" x2="16" y2="6" />
+              <line x1="8" y1="10" x2="16" y2="10" />
+              <line x1="8" y1="14" x2="12" y2="14" />
+            </svg>
+            Calculator
           </button>
 
-          {/* Font scaler */}
-          <div style={{ display: 'flex', background: 'rgba(255,255,255,0.1)', borderRadius: '8px', padding: '2px' }}>
+          <div className="cbt-font-toggle" role="group" aria-label="Text size">
             <button
+              type="button"
               onClick={() => setFontSize('normal')}
-              style={{
-                padding: '4px 8px',
-                color: fontSize === 'normal' ? 'var(--gold)' : '#fff',
-                fontWeight: 700,
-                fontSize: '0.8rem'
-              }}
+              className={`cbt-font-btn ${fontSize === 'normal' ? 'active' : ''}`}
             >
               A
             </button>
             <button
+              type="button"
               onClick={() => setFontSize('large')}
-              style={{
-                padding: '4px 8px',
-                color: fontSize === 'large' ? 'var(--gold)' : '#fff',
-                fontWeight: 700,
-                fontSize: '0.95rem'
-              }}
+              className={`cbt-font-btn ${fontSize === 'large' ? 'active' : ''}`}
             >
               A+
             </button>
           </div>
 
-          <button
-            onClick={onExamExit}
-            style={{
-              color: 'rgba(255,255,255,0.7)',
-              fontSize: '0.8rem',
-              fontWeight: 600,
-              padding: '6px 10px',
-              borderRadius: '6px'
-            }}
-          >
-            Quit Exam
+          <button type="button" onClick={onExamExit} className="cbt-topbar-btn cbt-topbar-btn-danger">
+            Quit
           </button>
         </div>
       </header>
 
-      {/* Main Examination View */}
-      <main className="cbt-exam-grid">
-        {/* Left Column: Question Card & Controls */}
-        <div className="cbt-question-card">
-          {/* Question Metadata */}
-          <div className="cbt-meta-bar">
-            <div className="cbt-q-number">
-              <span>Question {currentIndex + 1} of {questions.length}</span>
-              <span className={`cbt-badge cbt-badge-${(examMeta.examType || 'JAMB').toLowerCase()}`}>
-                {examMeta.examType}
-              </span>
+      {/* ── Main Exam Workspace ── */}
+      <main className="cbt-hall-main">
+        <section className="cbt-sheet">
+          {/* Thin top progress bar */}
+          <div className="cbt-sheet-progress">
+            <div className="cbt-sheet-progress-fill" style={{ width: `${progressPct}%` }} />
+          </div>
+
+          <div className="cbt-sheet-body">
+            {/* Meta Row */}
+            <div className="cbt-sheet-meta">
+              <div className="cbt-sheet-qmeta">
+                <span className="cbt-sheet-qcount">
+                  Question {currentIndex + 1} <span className="cbt-sheet-qtotal">of {questions.length}</span>
+                </span>
+                <span className={`cbt-badge cbt-badge-${(examMeta.examType || 'JAMB').toLowerCase()}`}>
+                  {examMeta.examType}
+                </span>
+                {currentQ.year && (
+                  <span className="cbt-sheet-year">{currentQ.year}</span>
+                )}
+              </div>
+
+              {topicLabel && (
+                <span className="cbt-sheet-topic">{topicLabel}</span>
+              )}
             </div>
-            {currentQ.topic && (
-              <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-                Topic: {currentQ.topic}
-              </span>
+
+            {/* Optional Reading Passage */}
+            {currentQ.passageText && (
+              <div className="cbt-sheet-passage">
+                <div className="cbt-sheet-passage-label">Passage</div>
+                <p>{currentQ.passageText}</p>
+              </div>
             )}
-          </div>
 
-          {/* Question Text */}
-          <div className="cbt-question-text" style={fontStyle}>
-            {currentQ.questionText}
-          </div>
+            {/* Question Prompt */}
+            <div className="cbt-sheet-question" style={{ fontSize: questionFontSize }}>
+              {currentQ.questionText}
+            </div>
 
-          {/* Options */}
-          <div className="cbt-options-list">
-            {(currentQ.options || []).map((opt) => {
-              const isSelected = answers[currentQ.id] === opt.id;
-              return (
-                <div
-                  key={opt.id}
-                  onClick={() => handleSelectOption(opt.id)}
-                  className={`cbt-option-item ${isSelected ? 'selected' : ''}`}
+            {/* Optional Diagram / Image */}
+            {currentQ.imageUrl && (
+              <div className="cbt-sheet-image">
+                <img src={currentQ.imageUrl} alt="Question diagram" />
+              </div>
+            )}
+
+            {/* Options */}
+            <div className="cbt-sheet-options">
+              {(currentQ.options || []).map((opt) => {
+                const isSelected = answers[currentQ.id] === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => handleSelectOption(opt.id)}
+                    className={`cbt-answer-row ${isSelected ? 'is-selected' : ''}`}
+                  >
+                    <span className="cbt-answer-key">{opt.id}</span>
+                    <span className="cbt-answer-text" style={{ fontSize: fontSize === 'large' ? '1.05rem' : '0.94rem' }}>
+                      {opt.text}
+                    </span>
+                    <span className="cbt-answer-check" aria-hidden="true">
+                      {isSelected && (
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Keyboard Shortcut Strip */}
+            <div className="cbt-shortcut-bar">
+              <span><kbd>A</kbd>–<kbd>D</kbd> Answer</span>
+              <span><kbd>P</kbd> Previous</span>
+              <span><kbd>N</kbd> Next</span>
+              <span><kbd>F</kbd> Flag</span>
+            </div>
+
+            {/* Action Footer */}
+            <div className="cbt-sheet-footer">
+              <div className="cbt-sheet-nav-btns">
+                <button
+                  type="button"
+                  onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
+                  disabled={currentIndex === 0}
+                  className="cbt-sheet-btn"
                 >
-                  <span className="cbt-option-letter">{opt.id}</span>
-                  <span className="cbt-option-text" style={fontStyle}>{opt.text}</span>
-                </div>
-              );
-            })}
-          </div>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12" />
+                    <polyline points="12 19 5 12 12 5" />
+                  </svg>
+                  Previous
+                </button>
 
-          {/* Keyboard shortcut hint */}
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-light)', marginBottom: '16px' }}>
-            Keyboard Shortcuts: Press <strong>A, B, C, D</strong> to select • <strong>N</strong> for Next • <strong>P</strong> for Previous • <strong>R</strong> to Flag
-          </div>
+                <button
+                  type="button"
+                  onClick={handleToggleFlag}
+                  className={`cbt-sheet-btn ${isFlagged ? 'is-flagged' : ''}`}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill={isFlagged ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                    <line x1="4" y1="22" x2="4" y2="15" />
+                  </svg>
+                  {isFlagged ? 'Flagged' : 'Flag for review'}
+                </button>
+              </div>
 
-          {/* Bottom Bar Controls */}
-          <div className="cbt-bottom-bar">
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <button
-                onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-                disabled={currentIndex === 0}
-                className="cbt-btn cbt-btn-outline"
-                style={{ opacity: currentIndex === 0 ? 0.4 : 1 }}
-              >
-                ← Previous
-              </button>
-              <button
-                onClick={() => setCurrentIndex((i) => Math.min(questions.length - 1, i + 1))}
-                disabled={currentIndex === questions.length - 1}
-                className="cbt-btn cbt-btn-primary"
-                style={{ opacity: currentIndex === questions.length - 1 ? 0.4 : 1 }}
-              >
-                Next →
-              </button>
-            </div>
-
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <button
-                onClick={handleToggleFlag}
-                className={`cbt-btn cbt-btn-flag ${flagged.has(currentQ.id) ? 'active' : ''}`}
-              >
-                ★ {flagged.has(currentQ.id) ? 'Flagged for Review' : 'Mark for Review'}
-              </button>
-              <button
-                onClick={() => setShowSubmitModal(true)}
-                className="cbt-btn cbt-btn-gold"
-              >
-                Submit Exam
-              </button>
+              {isLast ? (
+                <button
+                  type="button"
+                  onClick={() => setShowSubmitModal(true)}
+                  className="cbt-sheet-btn cbt-sheet-btn-primary"
+                >
+                  Review & Submit
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setCurrentIndex((i) => Math.min(questions.length - 1, i + 1))}
+                  className="cbt-sheet-btn cbt-sheet-btn-primary"
+                >
+                  Next Question
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                    <polyline points="12 5 19 12 12 19" />
+                  </svg>
+                </button>
+              )}
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* Right Column: Question Palette */}
-        <div>
-          <CbtQuestionPalette
-            questions={questions}
-            currentIndex={currentIndex}
-            answers={answers}
-            flagged={flagged}
-            onSelectIndex={(idx) => setCurrentIndex(idx)}
-            onSubmitClick={() => setShowSubmitModal(true)}
-          />
-        </div>
+        {/* Right Navigator Panel */}
+        <CbtQuestionPalette
+          questions={questions}
+          currentIndex={currentIndex}
+          answers={answers}
+          flagged={flagged}
+          onSelectIndex={setCurrentIndex}
+          onSubmitClick={() => setShowSubmitModal(true)}
+        />
       </main>
 
-      {/* On-Screen Calculator */}
-      {showCalculator && (
-        <CbtCalculator onClose={() => setShowCalculator(false)} />
-      )}
+      {showCalculator && <CbtCalculator onClose={() => setShowCalculator(false)} />}
 
-      {/* Submit Confirmation Modal */}
+      {/* ── Submit Confirmation Modal ── */}
       {showSubmitModal && (
         <div className="cbt-modal-backdrop">
-          <div className="cbt-modal-card">
-            <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.4rem', fontWeight: 800, color: 'var(--navy)', marginBottom: '12px' }}>
-              Submit Examination?
-            </h3>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '20px' }}>
-              Please review your completion status before final submission:
+          <div className="cbt-modal-card cbt-confirm-card">
+            <h3 className="cbt-confirm-title">Submit Examination</h3>
+            <p className="cbt-confirm-desc">
+              Review your progress before finalizing. Submitted answers cannot be edited.
             </p>
 
-            {/* Status counts */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', marginBottom: '24px' }}>
-              <div style={{ padding: '14px', borderRadius: '12px', background: 'var(--green-dim)', textAlign: 'center' }}>
-                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--green)' }}>Answered</span>
-                <strong style={{ display: 'block', fontSize: '1.5rem', color: 'var(--green)' }}>{Object.keys(answers).length}</strong>
+            <div className="cbt-confirm-stats">
+              <div className="cbt-confirm-stat">
+                <span className="cbt-confirm-stat-label">Answered</span>
+                <strong className="cbt-confirm-stat-val is-ok">{answeredCount}</strong>
               </div>
-              <div style={{ padding: '14px', borderRadius: '12px', background: 'var(--surface-2)', textAlign: 'center' }}>
-                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)' }}>Unanswered</span>
-                <strong style={{ display: 'block', fontSize: '1.5rem', color: 'var(--text-muted)' }}>
-                  {questions.length - Object.keys(answers).length}
-                </strong>
+              <div className="cbt-confirm-stat">
+                <span className="cbt-confirm-stat-label">Unanswered</span>
+                <strong className="cbt-confirm-stat-val is-miss">{unansweredCount}</strong>
               </div>
-              <div style={{ padding: '14px', borderRadius: '12px', background: 'var(--purple-dim)', textAlign: 'center' }}>
-                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--purple)' }}>Flagged</span>
-                <strong style={{ display: 'block', fontSize: '1.5rem', color: 'var(--purple)' }}>{flagged.size}</strong>
+              <div className="cbt-confirm-stat">
+                <span className="cbt-confirm-stat-label">Flagged</span>
+                <strong className="cbt-confirm-stat-val is-flag">{flagged.size}</strong>
               </div>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
+            <div className="cbt-confirm-actions">
               <button
+                type="button"
                 onClick={() => setShowSubmitModal(false)}
-                className="cbt-btn cbt-btn-outline"
                 disabled={submitting}
+                className="cbt-sheet-btn"
               >
-                Continue Exam
+                Return to Exam
               </button>
               <button
+                type="button"
                 onClick={handleManualSubmit}
-                className="cbt-btn cbt-btn-danger"
                 disabled={submitting}
+                className="cbt-nav-submit-btn"
+                style={{ width: 'auto', padding: '0 20px' }}
               >
-                {submitting ? 'Grading Exam...' : 'Yes, Submit Final Answers'}
+                {submitting ? 'Grading…' : 'Confirm & Submit'}
               </button>
             </div>
           </div>

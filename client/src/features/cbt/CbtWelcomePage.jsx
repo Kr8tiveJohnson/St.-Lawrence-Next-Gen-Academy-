@@ -108,16 +108,6 @@ export default function CbtWelcomePage({ candidate, onStartExam, onSwitchCandida
               </svg>
               Past Attempts
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                logout();
-                onSwitchCandidate();
-              }}
-              className="cbt-strip-btn cbt-strip-btn-muted"
-            >
-              Switch Candidate
-            </button>
           </div>
         </header>
 
